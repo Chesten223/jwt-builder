@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JWT Builder & Debugger</title>
+<meta name="description" content="Build, sign, decode and verify JSON Web Tokens (JWT) with HS256. Inspect header, payload, expiry and custom claims online.">
+<meta property="og:title" content="JWT Builder & Debugger">
+<meta property="og:description" content="Build, sign, decode and verify JSON Web Tokens (JWT) with HS256. Inspect header, payload, expiry and custom claims online.">
+<meta property="og:type" content="website">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a0a0a;color:#e5e7eb;line-height:1.5;min-height:100vh}
+a{color:#22c55e;text-decoration:none}
+.container{max-width:960px;margin:0 auto;padding:24px 16px}
+h1{font-size:1.5rem;font-weight:700;margin-bottom:4px}
+.subtitle{color:#9ca3af;font-size:.875rem;margin-bottom:24px}
+h2{font-size:1.1rem;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid #1f2937;padding-bottom:0}
+.tab{padding:8px 16px;cursor:pointer;border:none;background:none;color:#9ca3af;font-size:.875rem;border-bottom:2px solid transparent;transition:all .15s}
+.tab:hover{color:#e5e7eb}
+.tab.active{color:#22c55e;border-bottom-color:#22c55e}
+.card{background:#111827;border:1px solid #1f2937;border-radius:8px;padding:16px;margin-bottom:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.col{flex:1;min-width:280px}
+label{display:block;font-size:.75rem;color:#9ca3af;margin-bottom:4px;font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+input,textarea,select{width:100%;background:#0a0a0a;border:1px solid #1f2937;border-radius:6px;padding:8px 10px;color:#e5e7eb;font-size:.8125rem;font-family:inherit;outline:none;transition:border-color .15s}
+input:focus,textarea:focus,select:focus{border-color:#22c55e}
+textarea{resize:vertical;min-height:80px;font-family:'SF Mono',Monaco,'Cascadia Code',monospace;font-size:.8125rem}
+select{cursor:pointer;appearance:auto}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid #1f2937;border-radius:6px;background:#111827;color:#e5e7eb;font-size:.8125rem;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn:hover{background:#1f2937;border-color:#374151}
+.btn.primary{background:#22c55e;color:#0a0a0a;border-color:#22c55e;font-weight:600}
+.btn.primary:hover{background:#16a34a;border-color:#16a34a}
+.btn.sm{padding:4px 10px;font-size:.75rem}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.token-output{background:#0a0a0a;border:1px solid #1f2937;border-radius:6px;padding:10px;font-family:'SF Mono',Monaco,'Cascadia Code',monospace;font-size:.75rem;word-break:break-all;min-height:48px;position:relative;cursor:text;user-select:all;color:#d1d5db}
+.decoded-block{background:#0a0a0a;border:1px solid #1f2937;border-radius:6px;padding:10px;font-family:'SF Mono',Monaco,'Cascadia Code',monospace;font-size:.75rem;white-space:pre-wrap;word-break:break-all;color:#d1d5db;max-height:260px;overflow-y:auto}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:.7rem;font-weight:600;text-transform:uppercase}
+.badge.green{background:rgba(34,197,94,.15);color:#22c55e}
+.badge.red{background:rgba(239,68,68,.15);color:#ef4444}
+.badge.yellow{background:rgba(234,179,8,.15);color:#eab308}
+.claims-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:8px}
+.claims-grid .field{display:flex;flex-direction:column}
+.custom-claim{display:flex;gap:6px;align-items:end;margin-bottom:6px}
+.custom-claim input{flex:1}
+.divider{border:none;border-top:1px solid #1f2937;margin:16px 0}
+.hint{font-size:.7rem;color:#6b7280;margin-top:4px}
+.status-bar{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.8125rem}
+.toast{position:fixed;bottom:24px;right:24px;background:#22c55e;color:#0a0a0a;padding:8px 16px;border-radius:6px;font-size:.8125rem;font-weight:600;opacity:0;transform:translateY(8px);transition:all .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>JWT Builder & Debugger</h1>
+  <p class="subtitle">Build, sign, decode and verify JSON Web Tokens with HS256</p>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('build')">Build</button>
+    <button class="tab" onclick="switchTab('decode')">Decode</button>
+  </div>
+
+  <!-- BUILD TAB -->
+  <div id="tab-build">
+    <div class="row">
+      <div class="col">
+        <div class="card">
+          <h2>&#x1F527; Header</h2>
+          <div class="row" style="gap:10px">
+            <div style="flex:1"><label>alg</label><select id="b-alg"><option value="HS256" selected>HS256</option></select></div>
+            <div style="flex:1"><label>typ</label><select id="b-typ"><option value="JWT" selected>JWT</option></select></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>&#x1F4E6; Payload</h2>
+          <div class="claims-grid">
+            <div class="field"><label>iss (Issuer)</label><input id="b-iss" placeholder="my-app"></div>
+            <div class="field"><label>sub (Subject)</label><input id="b-sub" placeholder="user123"></div>
+            <div class="field"><label>aud (Audience)</label><input id="b-aud" placeholder="api.example.com"></div>
+            <div class="field"><label>exp (Expires)</label><input id="b-exp" type="number" placeholder="Seconds from now"></div>
+            <div class="field"><label>iat (Issued At)</label><input id="b-iat" placeholder="auto"></div>
+            <div class="field"><label>nbf (Not Before)</label><input id="b-nbf" placeholder="unix timestamp"></div>
+            <div class="field"><label>jti (JWT ID)</label><input id="b-jti" placeholder="auto-uuid"></div>
+          </div>
+
+          <hr class="divider">
+          <label style="margin-bottom:8px">Custom Claims</label>
+          <div id="custom-claims"></div>
+          <button class="btn sm" onclick="addCustomClaim()" style="margin-top:4px">+ Add Claim</button>
+        </div>
+
+        <div class="card">
+          <h2>&#x1F511; Secret</h2>
+          <label>HMAC Secret</label>
+          <input id="b-secret" type="text" placeholder="your-256-bit-secret">
+          <div class="hint">Used to sign the token with HS256</div>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" onclick="buildJWT()">Build Token</button>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card">
+          <h2>&#x1F680; Encoded Token</h2>
+          <div class="token-output" id="b-output" contenteditable="false">—</div>
+          <div class="actions">
+            <button class="btn sm" onclick="copyText('b-output')">Copy Token</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Decoded Header</h2>
+          <div class="decoded-block" id="b-decoded-header">—</div>
+          <div class="actions"><button class="btn sm" onclick="copyDecoded('b-decoded-header')">Copy</button></div>
+        </div>
+        <div class="card">
+          <h2>Decoded Payload</h2>
+          <div class="decoded-block" id="b-decoded-payload">—</div>
+          <div class="actions"><button class="btn sm" onclick="copyDecoded('b-decoded-payload')">Copy</button></div>
+        </div>
+        <div class="card" id="b-expiry-card" style="display:none">
+          <h2>&#x23F0; Expiry Status</h2>
+          <div class="status-bar" id="b-expiry-status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DECODE TAB -->
+  <div id="tab-decode" style="display:none">
+    <div class="card">
+      <h2>&#x1F50D; Paste JWT</h2>
+      <textarea id="d-token" rows="4" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"></textarea>
+      <div class="actions">
+        <button class="btn primary" onclick="decodeJWT()">Decode & Verify</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <div class="card">
+          <h2>Header</h2>
+          <div class="decoded-block" id="d-header">—</div>
+          <div class="actions"><button class="btn sm" onclick="copyDecoded('d-header')">Copy</button></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h2>Payload</h2>
+          <div class="decoded-block" id="d-payload">—</div>
+          <div class="actions"><button class="btn sm" onclick="copyDecoded('d-payload')">Copy</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>&#x1F511; Verify Signature</h2>
+      <label>HMAC Secret (optional — leave empty to skip verification)</label>
+      <input id="d-secret" type="text" placeholder="your-256-bit-secret">
+      <div class="status-bar" id="d-sig-status" style="margin-top:8px">—</div>
+    </div>
+
+    <div class="card" id="d-expiry-card" style="display:none">
+      <h2>&#x23F0; Expiry Check</h2>
+      <div class="status-bar" id="d-expiry-status"></div>
+    </div>
+
+    <div class="card">
+      <h2>Timestamps</h2>
+      <div id="d-timestamps" class="decoded-block">—</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-build').style.display = tab === 'build' ? '' : 'none';
+  document.getElementById('tab-decode').style.display = tab === 'decode' ? '' : 'none';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1500);
+}
+
+function copyText(id) {
+  const el = document.getElementById(id);
+  const text = el.textContent;
+  if (!text || text === '—') return;
+  navigator.clipboard.writeText(text).then(() => showToast('Copied!'));
+}
+
+function copyDecoded(id) {
+  const el = document.getElementById(id);
+  const text = el.textContent;
+  if (!text || text === '—') return;
+  navigator.clipboard.writeText(text).then(() => showToast('Copied!'));
+}
+
+function base64url(str) {
+  return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function base64urlDecode(str) {
+  str = str.replace(/-/g, '+').replace(/_/g, '/');
+  while (str.length % 4) str += '=';
+  return atob(str);
+}
+
+function base64urlDecodeUnicode(str) {
+  const binary = base64urlDecode(str);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function uuid() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+
+let customClaimIdx = 0;
+function addCustomClaim() {
+  const container = document.getElementById('custom-claims');
+  const div = document.createElement('div');
+  div.className = 'custom-claim';
+  div.id = 'cc-' + customClaimIdx;
+  div.innerHTML = `<div style="flex:1"><label>Key</label><input class="cc-key" placeholder="role"></div><div style="flex:1.5"><label>Value</label><input class="cc-val" placeholder="admin"></div><button class="btn sm" onclick="this.parentElement.remove()" style="margin-bottom:1px">&#x2715;</button>`;
+  container.appendChild(div);
+  customClaimIdx++;
+}
+
+async function hmacSign(data, secret) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(data));
+  const arr = new Uint8Array(sig);
+  let bin = '';
+  for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+  return base64url(bin);
+}
+
+async function buildJWT() {
+  const alg = document.getElementById('b-alg').value;
+  const typ = document.getElementById('b-typ').value;
+  const secret = document.getElementById('b-secret').value || '';
+
+  const header = { alg, typ };
+  const headerB64 = base64url(JSON.stringify(header));
+
+  const now = Math.floor(Date.now() / 1000);
+  const payload = {};
+  const fields = [
+    ['b-iss', 'iss'], ['b-sub', 'sub'], ['b-aud', 'aud'],
+    ['b-nbf', 'nbf'], ['b-jti', 'jti']
+  ];
+  fields.forEach(([id, key]) => {
+    const v = document.getElementById(id).value.trim();
+    if (v) payload[key] = v;
+  });
+
+  const expVal = document.getElementById('b-exp').value;
+  if (expVal) payload.exp = now + parseInt(expVal, 10);
+
+  const iatVal = document.getElementById('b-iat').value.trim();
+  payload.iat = iatVal ? parseInt(iatVal, 10) : now;
+
+  if (!document.getElementById('b-jti').value.trim()) {
+    // auto jti — skip if empty
+  } else {
+    payload.jti = document.getElementById('b-jti').value.trim();
+  }
+
+  // custom claims
+  document.querySelectorAll('.custom-claim').forEach(row => {
+    const k = row.querySelector('.cc-key').value.trim();
+    const v = row.querySelector('.cc-val').value.trim();
+    if (k) {
+      try { payload[k] = JSON.parse(v); } catch { payload[k] = v; }
+    }
+  });
+
+  const payloadB64 = base64url(JSON.stringify(payload));
+  const signingInput = headerB64 + '.' + payloadB64;
+
+  let signature;
+  if (secret) {
+    signature = await hmacSign(signingInput, secret);
+  } else {
+    signature = '';
+  }
+
+  const token = signingInput + '.' + signature;
+  document.getElementById('b-output').textContent = token;
+  document.getElementById('b-decoded-header').textContent = JSON.stringify(header, null, 2);
+  document.getElementById('b-decoded-payload').textContent = JSON.stringify(payload, null, 2);
+
+  // expiry
+  const card = document.getElementById('b-expiry-card');
+  const statusEl = document.getElementById('b-expiry-status');
+  if (payload.exp) {
+    card.style.display = '';
+    const remaining = payload.exp - now;
+    if (remaining > 0) {
+      statusEl.innerHTML = '<span class="badge green">VALID</span> Expires in ' + formatDuration(remaining);
+    } else {
+      statusEl.innerHTML = '<span class="badge red">EXPIRED</span> Expired ' + formatDuration(-remaining) + ' ago';
+    }
+  } else {
+    card.style.display = 'none';
+  }
+}
+
+async function decodeJWT() {
+  const raw = document.getElementById('d-token').value.trim();
+  const parts = raw.split('.');
+  if (parts.length !== 3) {
+    document.getElementById('d-header').textContent = 'Invalid JWT: expected 3 parts separated by dots';
+    document.getElementById('d-payload').textContent = '';
+    document.getElementById('d-sig-status').innerHTML = '<span class="badge red">INVALID</span> Malformed token';
+    document.getElementById('d-expiry-card').style.display = 'none';
+    document.getElementById('d-timestamps').textContent = '';
+    return;
+  }
+
+  let header, payload;
+  try {
+    header = JSON.parse(base64urlDecodeUnicode(parts[0]));
+  } catch { header = { _error: 'Could not decode header' }; }
+  try {
+    payload = JSON.parse(base64urlDecodeUnicode(parts[1]));
+  } catch { payload = { _error: 'Could not decode payload' }; }
+
+  document.getElementById('d-header').textContent = JSON.stringify(header, null, 2);
+  document.getElementById('d-payload').textContent = JSON.stringify(payload, null, 2);
+
+  // signature verification
+  const secret = document.getElementById('d-secret').value;
+  const sigStatus = document.getElementById('d-sig-status');
+  if (secret) {
+    const alg = (header.alg || '').toUpperCase();
+    if (alg !== 'HS256') {
+      sigStatus.innerHTML = '<span class="badge yellow">UNSUPPORTED</span> Only HS256 signing is supported';
+    } else {
+      const expected = await hmacSign(parts[0] + '.' + parts[1], secret);
+      if (expected === parts[2]) {
+        sigStatus.innerHTML = '<span class="badge green">VERIFIED</span> Signature is valid';
+      } else {
+        sigStatus.innerHTML = '<span class="badge red">INVALID</span> Signature does not match';
+      }
+    }
+  } else {
+    sigStatus.innerHTML = '<span class="badge yellow">SKIPPED</span> Enter a secret to verify signature';
+  }
+
+  // expiry
+  const expiryCard = document.getElementById('d-expiry-card');
+  const expiryStatus = document.getElementById('d-expiry-status');
+  const now = Math.floor(Date.now() / 1000);
+  if (payload.exp) {
+    expiryCard.style.display = '';
+    const remaining = payload.exp - now;
+    const expDate = new Date(payload.exp * 1000).toISOString();
+    if (remaining > 0) {
+      expiryStatus.innerHTML = '<span class="badge green">VALID</span> Expires in ' + formatDuration(remaining) + '<br><span style="color:#6b7280;font-size:.75rem">' + expDate + '</span>';
+    } else {
+      expiryStatus.innerHTML = '<span class="badge red">EXPIRED</span> Expired ' + formatDuration(-remaining) + ' ago<br><span style="color:#6b7280;font-size:.75rem">' + expDate + '</span>';
+    }
+  } else {
+    expiryCard.style.display = 'none';
+  }
+
+  // timestamps
+  const tsEl = document.getElementById('d-timestamps');
+  const lines = [];
+  if (payload.iat) lines.push('iat (Issued At) : ' + payload.iat + '  →  ' + new Date(payload.iat * 1000).toISOString());
+  if (payload.exp) lines.push('exp (Expires)   : ' + payload.exp + '  →  ' + new Date(payload.exp * 1000).toISOString());
+  if (payload.nbf) lines.push('nbf (Not Before): ' + payload.nbf + '  →  ' + new Date(payload.nbf * 1000).toISOString());
+  tsEl.textContent = lines.length ? lines.join('\n') : 'No timestamp claims found';
+}
+
+function formatDuration(seconds) {
+  if (seconds < 60) return seconds + 's';
+  if (seconds < 3600) return Math.floor(seconds / 60) + 'm ' + (seconds % 60) + 's';
+  if (seconds < 86400) return Math.floor(seconds / 3600) + 'h ' + Math.floor((seconds % 3600) / 60) + 'm';
+  return Math.floor(seconds / 86400) + 'd ' + Math.floor((seconds % 86400) / 3600) + 'h';
+}
+</script>
+</body>
+</html>
